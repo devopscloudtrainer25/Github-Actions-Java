@@ -10,14 +10,14 @@ on:
          type: string
   pull_request:
     branches:
-      - master
+      - main
   push:
     branches:
-      - master
+      - main
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -30,48 +30,3 @@ jobs:
           
       - name: Build with Maven
         run: mvn clean install
-
-      - name: Cache SonarQube packages
-        uses: actions/cache@v1
-        with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
-          restore-keys: ${{ runner.os }}-sonar
-      
-      - name: Cache Maven packages
-        uses: actions/cache@v1
-        with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-m2
-
-      - name: SonarQube analysis
-        uses: sonarsource/sonarqube-scan-action@master
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-
-      - name: Set up JFrog CLI
-        uses: jfrog/setup-jfrog-cli@v4
-
-      - name: Configure JFrog CLI
-        run: |
-          jfrog config add jfrog-server \
-           --url=http://${{ secrets.JFROG_HOST}}:8082 \
-           --access-token=${{ secrets.JFROG_CLI_TOKEN }} \
-           --interactive=false
-
-      - name: Deploy artifact to Artifactory
-        run: |
-          jfrog --version
-          jfrog rt upload "target/simple-maven-project-1.0-SNAPSHOT.war" "local-snapshot-repo/" --server-id=jfrog-server
-
-      - name: Deploy WAR to Tomcat
-        run: |
-          curl --user "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
-               --upload-file target/*.war \
-               "http://${{ secrets.TOMCAT_HOST }}:8080/manager/text/deploy?path=/ecommerce&update=true"
-        env:
-          TOMCAT_MANAGER_USERNAME: ${{ secrets.TOMCAT_USERNAME }}
-          TOMCAT_MANAGER_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
-    
