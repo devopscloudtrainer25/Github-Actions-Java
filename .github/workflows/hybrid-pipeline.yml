@@ -54,7 +54,7 @@ jobs:
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v6
         with:
-          context: Project/Docker-Kubernetes
+          context: .
           file: Project/Docker-Kubernetes/Dockerfile
           push: true
           tags: |
