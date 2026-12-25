@@ -1,0 +1,49 @@
+name: DevOps Docker Kubernetes CI/CD Pipeline 
+
+on:
+  workflow_dispatch:
+     inputs:
+       branch:
+         description: 'Branch to deploy from'
+         required: true
+         default: 'develop'
+         type: string
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          
+      - name: Build with Maven
+        run: mvn clean install
+
+      # 8. Copy WAR into Docker directory
+      - name: Copy WAR file
+        run: |
+          cp -r target/simple-maven-project-1.0-SNAPSHOT.war \
+             Project/Docker-Kubernetes/webapp.war
+
+      - name: Build Docker image
+        run: |
+           cp -r target/simple-maven-project-1.0-SNAPSHOT.war target/webapp.war
+           cp -r target/webapp.war Project/Docker-Kubernetes/
+           docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/webapp-apps:latest -f Project/Docker-Kubernetes/Dockerfile .
+
+      - name: Push Docker image
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/webapp-apps:latest
+    
