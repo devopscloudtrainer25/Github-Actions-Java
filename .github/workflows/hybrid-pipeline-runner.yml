@@ -46,4 +46,15 @@ jobs:
       - name: Push Docker image
         run: |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/webapp-apps:latest
-    
+
+      # 9. Apply Kubernetes deployment
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f Project/Docker-Kubernetes/deployment.yaml
+          kubectl apply -f Project/Docker-Kubernetes/service.yml
+
+      # 11. Verify deployment
+      - name: Verify Kubernetes deployment
+        run: |
+          sleep 15 
+          kubectl get all
