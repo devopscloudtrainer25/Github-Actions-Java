@@ -1,4 +1,4 @@
-name: DevOps Docker Kubernetes CI/CD Pipeline 
+name: DevOps Docker Kubernetes CI/CD Pipeline default runner
 
 on:
   workflow_dispatch:
